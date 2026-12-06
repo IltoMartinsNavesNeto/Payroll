@@ -165,7 +165,7 @@ function Lista({ tipo, meta }: { tipo: Tipo; meta: any }) {
 function Campos({ meta, entidade }: { meta: any; entidade: string }) {
   const campos = meta?.campos?.[entidade] ?? {}
   return (
-    <Paper variant="outlined" sx={{ p: 1.5, bgcolor: 'grey.50' }}>
+    <Paper variant="outlined" sx={{ p: 1.5, bgcolor: 'action.hover' }}>
       <Typography variant="caption" sx={{ fontWeight: 600 }}>Campos de {rotulo(ENTIDADES, entidade)} (use em condições e como {'{{campo}}'} nos textos):</Typography>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
         {Object.entries(campos).map(([k, d]) => <Tooltip key={k} title={String(d)}><Chip size="small" variant="outlined" label={k} /></Tooltip>)}
@@ -231,7 +231,7 @@ function Testador({ meta }: { meta: any }) {
         <Paper variant="outlined" sx={{ p: 2 }}>
           {r.ok ? <Alert severity="success">Resultado: <b>{JSON.stringify(r.resultado)}</b></Alert> : <Alert severity="error">{r.erro}</Alert>}
           <Typography variant="caption" sx={{ display: 'block', mt: 1 }}>Contexto disponível:</Typography>
-          <Box component="pre" sx={{ fontSize: 12, maxHeight: 300, overflow: 'auto', bgcolor: 'grey.100', p: 1 }}>{JSON.stringify(r.contexto, null, 2)}</Box>
+          <Box component="pre" sx={{ fontSize: 12, maxHeight: 300, overflow: 'auto', bgcolor: 'action.hover', p: 1, borderRadius: 1 }}>{JSON.stringify(r.contexto, null, 2)}</Box>
         </Paper>
       )}
       {meta && (

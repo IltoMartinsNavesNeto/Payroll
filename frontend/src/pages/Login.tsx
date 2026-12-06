@@ -1,8 +1,11 @@
 import { useState } from 'react'
-import { Alert, Box, Button, IconButton, InputAdornment, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, IconButton, InputAdornment, Stack, TextField, Tooltip, Typography } from '@mui/material'
 import VisibilityIcon from '@mui/icons-material/VisibilityOutlined'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOffOutlined'
 import CheckCircleIcon from '@mui/icons-material/CheckCircleOutlined'
+import DarkModeIcon from '@mui/icons-material/DarkModeOutlined'
+import LightModeIcon from '@mui/icons-material/LightModeOutlined'
+import { useModo } from '../modo'
 import { api } from '../api'
 import { useAcao, useApp } from '../contexto'
 import { Cabecalho } from '../components/CrudPage'
@@ -21,6 +24,7 @@ export function Login() {
   const [ver, setVer] = useState(false)
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const { modo, alternar } = useModo()
 
   return (
     <Box sx={{ minHeight: '100vh', display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.1fr 1fr' } }}>
@@ -44,7 +48,10 @@ export function Login() {
         <Typography variant="caption" sx={{ opacity: 0.6 }}>© {new Date().getFullYear()} Payroll HCM</Typography>
       </Box>
 
-      <Box sx={{ display: 'grid', placeItems: 'center', p: 3, bgcolor: 'background.default' }}>
+      <Box sx={{ display: 'grid', placeItems: 'center', p: 3, bgcolor: 'background.default', position: 'relative' }}>
+        <Tooltip title={modo === 'dark' ? 'Usar modo claro' : 'Usar modo escuro'}>
+          <IconButton onClick={alternar} sx={{ position: 'absolute', top: 16, right: 16 }} aria-label="Alternar modo claro/escuro">{modo === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}</IconButton>
+        </Tooltip>
         <Box component="form" sx={{ width: '100%', maxWidth: 380 }} onSubmit={async (e: React.FormEvent) => {
           e.preventDefault()
           setEnviando(true)

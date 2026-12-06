@@ -20,6 +20,12 @@ import NotificationsIcon from '@mui/icons-material/NotificationsOutlined'
 import MenuIcon from '@mui/icons-material/Menu'
 import LogoutIcon from '@mui/icons-material/Logout'
 import LockResetIcon from '@mui/icons-material/LockReset'
+import DarkModeIcon from '@mui/icons-material/DarkModeOutlined'
+import LightModeIcon from '@mui/icons-material/LightModeOutlined'
+import ContrastIcon from '@mui/icons-material/Contrast'
+import CheckIcon from '@mui/icons-material/Check'
+import { useModo, type Preferencia } from '../modo'
+import { tokens } from '../tema'
 import { Logo } from './Logo'
 import { PAPEIS, rotulo } from '../rotulos'
 import { api } from '../api'
@@ -60,6 +66,7 @@ export function Layout() {
   const [menu, setMenu] = useState<HTMLElement | null>(null)
   const [aberto, setAberto] = useState(false)
   const navegar = useNavigate()
+  const { modo, preferencia, definir, alternar } = useModo()
 
   useEffect(() => {
     const ler = () => api.get('/api/notificacoes/nao-lidas').then((r) => setNaoLidas(r.total)).catch(() => {})
@@ -113,7 +120,7 @@ export function Layout() {
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
-      <AppBar position="fixed" sx={{ width: { md: `calc(100% - ${LARGURA}px)` }, ml: { md: `${LARGURA}px` }, bgcolor: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(8px)', borderBottom: 1, borderColor: 'divider' }}>
+      <AppBar position="fixed" sx={{ width: { md: `calc(100% - ${LARGURA}px)` }, ml: { md: `${LARGURA}px` }, bgcolor: tokens(modo).barra, backdropFilter: 'blur(8px)', borderBottom: 1, borderColor: 'divider' }}>
         <Toolbar sx={{ gap: 1.5, minHeight: { xs: 64 } }}>
           <IconButton sx={{ display: { md: 'none' } }} onClick={() => setAberto(!aberto)}><MenuIcon /></IconButton>
           <Box sx={{ display: { xs: 'block', md: 'none' } }}><Logo tamanho={28} /></Box>
@@ -128,6 +135,9 @@ export function Layout() {
               <BusinessIcon fontSize="small" />{empresaAtual.nomeFantasia || empresaAtual.razaoSocial}
             </Typography>
           )}
+          <Tooltip title={modo === 'dark' ? 'Usar modo claro' : 'Usar modo escuro'}>
+            <IconButton onClick={alternar} aria-label="Alternar modo claro/escuro">{modo === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}</IconButton>
+          </Tooltip>
           <Tooltip title="Notificações">
             <IconButton onClick={() => navegar('/caixa')}>
               <Badge badgeContent={naoLidas} color="error"><NotificationsIcon /></Badge>
@@ -141,6 +151,15 @@ export function Layout() {
               <Typography variant="body2" sx={{ fontWeight: 600 }}>{usuario?.nome}</Typography>
               <Typography variant="caption" color="text.secondary">{usuario?.email}</Typography>
             </Box>
+            <Divider />
+            <Typography variant="overline" color="text.secondary" sx={{ px: 2, display: 'block', mt: 0.5 }}>Aparência</Typography>
+            {([['light', 'Claro', <LightModeIcon fontSize="small" />], ['dark', 'Escuro', <DarkModeIcon fontSize="small" />], ['sistema', 'Igual ao sistema', <ContrastIcon fontSize="small" />]] as [Preferencia, string, React.ReactNode][]).map(([v, r, ic]) => (
+              <MenuItem key={v} selected={preferencia === v} onClick={() => definir(v)}>
+                <ListItemIcon>{ic}</ListItemIcon>
+                <ListItemText>{r}</ListItemText>
+                {preferencia === v && <CheckIcon fontSize="small" sx={{ ml: 2, color: 'primary.main' }} />}
+              </MenuItem>
+            ))}
             <Divider />
             <MenuItem onClick={() => { setMenu(null); navegar('/senha') }}><ListItemIcon><LockResetIcon fontSize="small" /></ListItemIcon>Trocar senha</MenuItem>
             <MenuItem onClick={sair}><ListItemIcon><LogoutIcon fontSize="small" /></ListItemIcon>Sair</MenuItem>

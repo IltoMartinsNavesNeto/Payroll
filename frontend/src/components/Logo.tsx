@@ -1,4 +1,4 @@
-import { Box } from '@mui/material'
+import { Box, useTheme } from '@mui/material'
 
 /**
  * Marca do Payroll HCM: um "P" cuja barriga é a cabeça de uma pessoa (verde) e
@@ -13,7 +13,13 @@ export const CORES_MARCA = {
 
 type Variante = 'cor' | 'branco'
 
-export function LogoSimbolo({ tamanho = 40, variante = 'cor' }: { tamanho?: number; variante?: Variante }) {
+/** Sobre o fundo escuro do modo escuro, a versão colorida vira a versão clara. */
+function useVariante(v: Variante): Variante {
+  return useTheme().palette.mode === 'dark' ? 'branco' : v
+}
+
+export function LogoSimbolo({ tamanho = 40, variante: pedida = 'cor' }: { tamanho?: number; variante?: Variante }) {
+  const variante = useVariante(pedida)
   const p = variante === 'branco' ? '#ffffff' : CORES_MARCA.azul
   const destaque = variante === 'branco' ? CORES_MARCA.verdeClaro : CORES_MARCA.verde
   return (
@@ -37,12 +43,13 @@ export function LogoIcone({ tamanho = 40 }: { tamanho?: number }) {
 }
 
 /** Logo horizontal: símbolo + "Payroll HCM" (+ assinatura opcional). */
-export function Logo({ tamanho = 36, variante = 'cor', assinatura = false, icone = false }: {
+export function Logo({ tamanho = 36, variante: pedida = 'cor', assinatura = false, icone = false }: {
   tamanho?: number
   variante?: Variante
   assinatura?: boolean
   icone?: boolean
 }) {
+  const variante = useVariante(pedida)
   const texto = variante === 'branco' ? '#ffffff' : CORES_MARCA.azul
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: tamanho * 0.3 + 'px', userSelect: 'none' }}>
