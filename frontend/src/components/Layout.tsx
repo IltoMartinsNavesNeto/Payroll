@@ -1,28 +1,31 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
-  AppBar, Badge, Box, Divider, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, ListSubheader,
-  Menu, MenuItem, TextField, Toolbar, Tooltip, Typography,
+  AppBar, Avatar, Badge, Box, Divider, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, ListSubheader,
+  Menu, MenuItem, TextField, Toolbar, Tooltip, Typography, alpha,
 } from '@mui/material'
-import DashboardIcon from '@mui/icons-material/Dashboard'
-import ChecklistIcon from '@mui/icons-material/Checklist'
-import BusinessIcon from '@mui/icons-material/Business'
-import StoreIcon from '@mui/icons-material/Store'
-import AccountTreeIcon from '@mui/icons-material/AccountTree'
-import WorkIcon from '@mui/icons-material/Work'
-import EventIcon from '@mui/icons-material/Event'
-import ManageAccountsIcon from '@mui/icons-material/ManageAccounts'
-import TuneIcon from '@mui/icons-material/Tune'
-import PeopleIcon from '@mui/icons-material/People'
-import PriceCheckIcon from '@mui/icons-material/PriceCheck'
-import BoltIcon from '@mui/icons-material/Bolt'
-import NotificationsIcon from '@mui/icons-material/Notifications'
-import AccountCircleIcon from '@mui/icons-material/AccountCircle'
+import DashboardIcon from '@mui/icons-material/DashboardOutlined'
+import ChecklistIcon from '@mui/icons-material/ChecklistOutlined'
+import BusinessIcon from '@mui/icons-material/BusinessOutlined'
+import StoreIcon from '@mui/icons-material/StoreOutlined'
+import AccountTreeIcon from '@mui/icons-material/AccountTreeOutlined'
+import WorkIcon from '@mui/icons-material/WorkOutlined'
+import EventIcon from '@mui/icons-material/EventOutlined'
+import ManageAccountsIcon from '@mui/icons-material/ManageAccountsOutlined'
+import TuneIcon from '@mui/icons-material/TuneOutlined'
+import PeopleIcon from '@mui/icons-material/PeopleOutlined'
+import PriceCheckIcon from '@mui/icons-material/PriceCheckOutlined'
+import BoltIcon from '@mui/icons-material/BoltOutlined'
+import NotificationsIcon from '@mui/icons-material/NotificationsOutlined'
 import MenuIcon from '@mui/icons-material/Menu'
+import LogoutIcon from '@mui/icons-material/Logout'
+import LockResetIcon from '@mui/icons-material/LockReset'
+import { Logo } from './Logo'
+import { PAPEIS, rotulo } from '../rotulos'
 import { api } from '../api'
 import { useApp } from '../contexto'
 
-const LARGURA = 250
+const LARGURA = 264
 
 type Item = { rota: string; rotulo: string; icone: React.ReactNode; papeis: string[] }
 const GRUPOS: { titulo: string; itens: Item[] }[] = [
@@ -49,6 +52,8 @@ const GRUPOS: { titulo: string; itens: Item[] }[] = [
   ] },
 ]
 
+const iniciais = (nome?: string) => (nome ?? '?').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase()
+
 export function Layout() {
   const { usuario, sair, empresas, empresaId, setEmpresaId, pode } = useApp()
   const [naoLidas, setNaoLidas] = useState(0)
@@ -63,59 +68,92 @@ export function Layout() {
     return () => clearInterval(t)
   }, [])
 
+  const empresaAtual = empresas.find((e) => e.id === empresaId)
+
   const gaveta = (
-    <Box sx={{ overflow: 'auto' }}>
-      <Toolbar />
-      {GRUPOS.map((g) => {
-        const itens = g.itens.filter((i) => usuario && i.papeis.includes(usuario.papel))
-        if (!itens.length) return null
-        return (
-          <List key={g.titulo} dense subheader={<ListSubheader>{g.titulo}</ListSubheader>}>
-            {itens.map((i) => (
-              <ListItemButton key={i.rota} component={NavLink} to={i.rota} end={i.rota === '/'} onClick={() => setAberto(false)}
-                sx={{ '&.active': { bgcolor: 'action.selected', fontWeight: 600 } }}>
-                <ListItemIcon sx={{ minWidth: 36 }}>{i.icone}</ListItemIcon>
-                <ListItemText primary={i.rotulo} />
-              </ListItemButton>
-            ))}
-          </List>
-        )
-      })}
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <Box sx={{ height: 64, px: 2.5, display: 'flex', alignItems: 'center', cursor: 'pointer', flexShrink: 0 }} onClick={() => navegar('/')}>
+        <Logo tamanho={34} />
+      </Box>
+      <Box sx={{ flex: 1, overflowY: 'auto', px: 1.5, pb: 2 }}>
+        {GRUPOS.map((g) => {
+          const itens = g.itens.filter((i) => usuario && i.papeis.includes(usuario.papel))
+          if (!itens.length) return null
+          return (
+            <List key={g.titulo} dense disablePadding subheader={<ListSubheader disableSticky sx={{ bgcolor: 'transparent', px: 1.5, mt: 1.5 }}>{g.titulo}</ListSubheader>}>
+              {itens.map((i) => (
+                <ListItemButton key={i.rota} component={NavLink} to={i.rota} end={i.rota === '/'} onClick={() => setAberto(false)}
+                  sx={{
+                    borderRadius: 2, mb: 0.25, py: 0.75, color: 'text.secondary',
+                    '& .MuiListItemIcon-root': { color: 'inherit', minWidth: 34 },
+                    '& .MuiSvgIcon-root': { fontSize: 20 },
+                    '&:hover': { bgcolor: (t) => alpha(t.palette.primary.main, 0.05), color: 'text.primary' },
+                    '&.active': { bgcolor: (t) => alpha(t.palette.primary.main, 0.09), color: 'primary.main', '& .MuiListItemText-primary': { fontWeight: 650 } },
+                  }}>
+                  <ListItemIcon>{i.icone}</ListItemIcon>
+                  <ListItemText primary={i.rotulo} slotProps={{ primary: { sx: { fontSize: 14, fontWeight: 500 } } }} />
+                  {i.rota === '/caixa' && naoLidas > 0 && <Badge badgeContent={naoLidas} color="error" sx={{ mr: 1 }} />}
+                </ListItemButton>
+              ))}
+            </List>
+          )
+        })}
+      </Box>
+      <Divider />
+      <Box sx={{ p: 1.5, display: 'flex', alignItems: 'center', gap: 1.25 }}>
+        <Avatar sx={{ width: 36, height: 36, fontSize: 14, fontWeight: 700, bgcolor: 'primary.main' }}>{iniciais(usuario?.nome)}</Avatar>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>{usuario?.nome}</Typography>
+          <Typography variant="caption" color="text.secondary" noWrap component="div">{rotulo(PAPEIS, usuario?.papel)}</Typography>
+        </Box>
+        <Tooltip title="Sair"><IconButton size="small" onClick={sair}><LogoutIcon fontSize="small" /></IconButton></Tooltip>
+      </Box>
     </Box>
   )
 
   return (
-    <Box sx={{ display: 'flex' }}>
-      <AppBar position="fixed" sx={{ zIndex: (t) => t.zIndex.drawer + 1 }}>
-        <Toolbar sx={{ gap: 2 }}>
-          <IconButton color="inherit" sx={{ display: { md: 'none' } }} onClick={() => setAberto(!aberto)}><MenuIcon /></IconButton>
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>Payroll HCM</Typography>
-          {pode('ADMIN') && empresas.length > 0 && (
-            <TextField select size="small" value={empresaId ?? ''} onChange={(e) => setEmpresaId(Number(e.target.value))}
-              sx={{ minWidth: 240, bgcolor: 'background.paper', borderRadius: 1 }}>
+    <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+      <AppBar position="fixed" sx={{ width: { md: `calc(100% - ${LARGURA}px)` }, ml: { md: `${LARGURA}px` }, bgcolor: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(8px)', borderBottom: 1, borderColor: 'divider' }}>
+        <Toolbar sx={{ gap: 1.5, minHeight: { xs: 64 } }}>
+          <IconButton sx={{ display: { md: 'none' } }} onClick={() => setAberto(!aberto)}><MenuIcon /></IconButton>
+          <Box sx={{ display: { xs: 'block', md: 'none' } }}><Logo tamanho={28} /></Box>
+          <Box sx={{ flexGrow: 1 }} />
+          {pode('ADMIN') && empresas.length > 0 ? (
+            <TextField select value={empresaId ?? ''} onChange={(e) => setEmpresaId(Number(e.target.value))} sx={{ minWidth: 220 }}
+              slotProps={{ input: { startAdornment: <BusinessIcon fontSize="small" sx={{ color: 'text.secondary', mr: 1 }} /> } }}>
               {empresas.map((e) => <MenuItem key={e.id} value={e.id}>{e.nomeFantasia || e.razaoSocial}</MenuItem>)}
             </TextField>
+          ) : empresaAtual && (
+            <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+              <BusinessIcon fontSize="small" />{empresaAtual.nomeFantasia || empresaAtual.razaoSocial}
+            </Typography>
           )}
-          {!pode('ADMIN') && <Typography variant="body2">{empresas.find((e) => e.id === empresaId)?.nomeFantasia ?? ''}</Typography>}
           <Tooltip title="Notificações">
-            <IconButton color="inherit" onClick={() => navegar('/caixa')}>
+            <IconButton onClick={() => navegar('/caixa')}>
               <Badge badgeContent={naoLidas} color="error"><NotificationsIcon /></Badge>
             </IconButton>
           </Tooltip>
-          <IconButton color="inherit" onClick={(e) => setMenu(e.currentTarget)}><AccountCircleIcon /></IconButton>
-          <Menu anchorEl={menu} open={!!menu} onClose={() => setMenu(null)}>
-            <MenuItem disabled>{usuario?.nome} ({usuario?.papel})</MenuItem>
+          <IconButton onClick={(e) => setMenu(e.currentTarget)} sx={{ p: 0.5 }}>
+            <Avatar sx={{ width: 32, height: 32, fontSize: 13, fontWeight: 700, bgcolor: 'secondary.main' }}>{iniciais(usuario?.nome)}</Avatar>
+          </IconButton>
+          <Menu anchorEl={menu} open={!!menu} onClose={() => setMenu(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
+            <Box sx={{ px: 2, py: 1 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>{usuario?.nome}</Typography>
+              <Typography variant="caption" color="text.secondary">{usuario?.email}</Typography>
+            </Box>
             <Divider />
-            <MenuItem onClick={() => { setMenu(null); navegar('/senha') }}>Trocar senha</MenuItem>
-            <MenuItem onClick={sair}>Sair</MenuItem>
+            <MenuItem onClick={() => { setMenu(null); navegar('/senha') }}><ListItemIcon><LockResetIcon fontSize="small" /></ListItemIcon>Trocar senha</MenuItem>
+            <MenuItem onClick={sair}><ListItemIcon><LogoutIcon fontSize="small" /></ListItemIcon>Sair</MenuItem>
           </Menu>
         </Toolbar>
       </AppBar>
       <Drawer variant="temporary" open={aberto} onClose={() => setAberto(false)} sx={{ display: { md: 'none' }, '& .MuiDrawer-paper': { width: LARGURA } }}>{gaveta}</Drawer>
-      <Drawer variant="permanent" sx={{ display: { xs: 'none', md: 'block' }, width: LARGURA, flexShrink: 0, '& .MuiDrawer-paper': { width: LARGURA, boxSizing: 'border-box' } }}>{gaveta}</Drawer>
-      <Box component="main" sx={{ flexGrow: 1, p: 3, minWidth: 0 }}>
+      <Drawer variant="permanent" sx={{ display: { xs: 'none', md: 'block' }, width: LARGURA, flexShrink: 0, '& .MuiDrawer-paper': { width: LARGURA, boxSizing: 'border-box', borderRightColor: 'divider' } }}>{gaveta}</Drawer>
+      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, px: { xs: 2, md: 4 }, py: 3 }}>
         <Toolbar />
-        <Outlet />
+        <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
+          <Outlet />
+        </Box>
       </Box>
     </Box>
   )

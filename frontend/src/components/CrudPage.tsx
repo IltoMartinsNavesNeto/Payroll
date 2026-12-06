@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import {
-  Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Paper, Stack, Table, TableBody,
+  Box, Button, Chip, LinearProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Paper, Stack, Table, TableBody,
   TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography,
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
@@ -26,7 +26,9 @@ export function Cabecalho({ titulo, descricao, acoes }: { titulo: string; descri
   )
 }
 
-export function Tabela({ colunas, linhas, acoes, vazio }: { colunas: Coluna[]; linhas: any[]; acoes?: (l: any) => ReactNode; vazio?: string }) {
+export function Tabela({ colunas, linhas, acoes, vazio, carregando }: { colunas: Coluna[]; linhas: any[] | null; acoes?: (l: any) => ReactNode; vazio?: string; carregando?: boolean }) {
+  const lista = linhas ?? []
+  const esperando = carregando || linhas === null
   return (
     <TableContainer component={Paper} variant="outlined">
       <Table size="small">
@@ -37,10 +39,13 @@ export function Tabela({ colunas, linhas, acoes, vazio }: { colunas: Coluna[]; l
           </TableRow>
         </TableHead>
         <TableBody>
-          {linhas.length === 0 && (
+          {esperando && lista.length === 0 && (
+            <TableRow><TableCell colSpan={colunas.length + 1} sx={{ py: 4 }}><LinearProgress sx={{ maxWidth: 240, mx: 'auto' }} /></TableCell></TableRow>
+          )}
+          {!esperando && lista.length === 0 && (
             <TableRow><TableCell colSpan={colunas.length + 1} align="center" sx={{ color: 'text.secondary', py: 4 }}>{vazio ?? 'Nenhum registro.'}</TableCell></TableRow>
           )}
-          {linhas.map((l, i) => (
+          {lista.map((l, i) => (
             <TableRow key={l.id ?? i} hover>
               {colunas.map((c) => {
                 const v = c.campo.split('.').reduce((o: any, k) => o?.[k], l)
@@ -77,7 +82,7 @@ export function CrudPage(props: {
 }) {
   const { empresaId, pode } = useApp()
   const acao = useAcao()
-  const [linhas, setLinhas] = useState<any[]>([])
+  const [linhas, setLinhas] = useState<any[] | null>(null)
   const [dialogo, setDialogo] = useState<{ id?: number; valores: Record<string, any> } | null>(null)
   const editar = props.podeEditar ?? pode('ADMIN', 'RH')
 

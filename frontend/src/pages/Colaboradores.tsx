@@ -18,10 +18,14 @@ export function Colaboradores() {
   const [pagina, setPagina] = useState(0)
   const [tamanho, setTamanho] = useState(20)
   const [dados, setDados] = useState<any>({ content: [], page: { totalElements: 0 } })
+  const [carregando, setCarregando] = useState(true)
 
   useEffect(() => {
+    setCarregando(true)
     const t = setTimeout(() => {
-      acao(() => api.get('/api/colaboradores' + qs({ empresaId, ...filtro, page: pagina, size: tamanho, sort: 'nome' }))).then((r) => r && setDados(r))
+      acao(() => api.get('/api/colaboradores' + qs({ empresaId, ...filtro, page: pagina, size: tamanho, sort: 'nome' })))
+        .then((r) => r && setDados(r))
+        .finally(() => setCarregando(false))
     }, 250)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -47,6 +51,7 @@ export function Colaboradores() {
       </Stack>
       <Tabela
         linhas={dados.content}
+        carregando={carregando}
         colunas={[
           { campo: 'matricula', rotulo: 'Matrícula' },
           { campo: 'nome', rotulo: 'Nome' },

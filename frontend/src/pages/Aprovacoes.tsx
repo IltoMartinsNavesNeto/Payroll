@@ -10,7 +10,7 @@ export function Aprovacoes() {
   const { empresaId, usuario } = useApp()
   const acao = useAcao()
   const navegar = useNavigate()
-  const [linhas, setLinhas] = useState<any[]>([])
+  const [linhas, setLinhas] = useState<any[] | null>(null)
   const carregar = useCallback(() => {
     acao(() => api.get('/api/alteracoes-salariais/pendentes' + qs({ empresaId }))).then((r) => r && setLinhas(r))
     // eslint-disable-next-line react-hooks/exhaustive-deps

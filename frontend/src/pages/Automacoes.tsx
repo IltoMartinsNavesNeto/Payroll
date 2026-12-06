@@ -22,7 +22,7 @@ function Lista({ tipo, meta }: { tipo: Tipo; meta: any }) {
   const { pode } = useApp()
   const acao = useAcao()
   const empresas = useOpcoes('empresas')
-  const [linhas, setLinhas] = useState<any[]>([])
+  const [linhas, setLinhas] = useState<any[] | null>(null)
   const [form, setForm] = useState<any>(null)
   const url = `/api/automacao/${tipo}`
   const carregar = useCallback(() => {

@@ -37,7 +37,7 @@ function SubLista({ titulo, descricao, url, urlNovo, colunas, campos, novo, acoe
 }) {
   const { pode } = useApp()
   const acao = useAcao()
-  const [linhas, setLinhas] = useState<any[]>([])
+  const [linhas, setLinhas] = useState<any[] | null>(null)
   const [form, setForm] = useState<Record<string, any> | null>(null)
   const carregar = useCallback(() => {
     acao(() => api.get(url)).then((r) => r && setLinhas(r))

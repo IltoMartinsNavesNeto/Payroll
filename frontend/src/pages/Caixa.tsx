@@ -11,7 +11,7 @@ export function Caixa() {
   const navegar = useNavigate()
   const [aba, setAba] = useState(0)
   const [notificacoes, setNotificacoes] = useState<any[]>([])
-  const [tarefas, setTarefas] = useState<any[]>([])
+  const [tarefas, setTarefas] = useState<any[] | null>(null)
   const [status, setStatus] = useState('ABERTA')
 
   const carregar = useCallback(() => {
