@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
-  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, Paper, Stack, Tab, Tabs,
-  Tooltip, Typography,
+  Alert, Box, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, ListItemIcon,
+  ListItemText, Menu, MenuItem, Paper, Stack, Tab, Tabs, Tooltip, Typography, useMediaQuery, type Theme,
 } from '@mui/material'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import BoltIcon from '@mui/icons-material/Bolt'
 import AddIcon from '@mui/icons-material/Add'
@@ -83,32 +84,91 @@ function Info({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
   )
 }
 
+const CORES_BOTAO = ['primary', 'secondary', 'success', 'error', 'warning', 'info']
+const corBotao = (c?: string) => (CORES_BOTAO.includes(c ?? '') ? c : 'primary') as 'primary'
+
+/**
+ * Botões personalizados (automações) da ficha. Mostra até VISIVEIS como botões compactos
+ * e agrupa o restante em "Mais ações". Em telas pequenas, tudo vai para o menu.
+ */
+const VISIVEIS = 2
+
 function Botoes({ id, aoExecutar }: { id: string; aoExecutar: () => void }) {
   const acao = useAcao()
   const { avisar } = useApp()
+  const telaPequena = useMediaQuery((t: Theme) => t.breakpoints.down('md'))
   const [botoes, setBotoes] = useState<any[]>([])
+  const [menu, setMenu] = useState<HTMLElement | null>(null)
+  const [confirmar, setConfirmar] = useState<any>(null)
+  const [executando, setExecutando] = useState<number | null>(null)
+
   useEffect(() => {
     api.get(`/api/automacao/botoes/disponiveis?entidade=COLABORADOR&registroId=${id}`).then(setBotoes).catch(() => setBotoes([]))
   }, [id])
   if (!botoes.length) return null
+
+  const executar = async (b: any) => {
+    setConfirmar(null)
+    setExecutando(b.id)
+    const r = await acao(() => api.post(`/api/automacao/botoes/${b.id}/executar/${id}`))
+    setExecutando(null)
+    if (r) {
+      avisar(`${r.mensagem}${r.acoes?.length ? ' ' + r.acoes.join('; ') : ''}`)
+      aoExecutar()
+    }
+  }
+  const disparar = (b: any) => {
+    setMenu(null)
+    if (b.mensagemConfirmacao) setConfirmar(b)
+    else executar(b)
+  }
+
+  const limite = telaPequena ? 0 : VISIVEIS
+  const diretos = botoes.slice(0, botoes.length <= limite + 1 ? limite + 1 : limite)
+  const noMenu = botoes.slice(diretos.length)
+
   return (
-    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
-      {botoes.map((b) => (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', alignSelf: { md: 'flex-start' }, flexShrink: 0 }}>
+      {diretos.map((b) => (
         <Tooltip key={b.id} title={b.descricao ?? ''}>
-          <Button variant="outlined" size="small" startIcon={<BoltIcon />}
-            color={(['primary', 'secondary', 'success', 'error', 'warning', 'info'].includes(b.cor) ? b.cor : 'primary') as any}
-            onClick={async () => {
-              if (b.mensagemConfirmacao && !confirm(b.mensagemConfirmacao)) return
-              const r = await acao(() => api.post(`/api/automacao/botoes/${b.id}/executar/${id}`))
-              if (r) {
-                avisar(`${r.mensagem}${r.acoes?.length ? ' ' + r.acoes.join('; ') : ''}`)
-                aoExecutar()
-              }
-            }}>
-            {b.nome}
-          </Button>
+          <span>
+            <Button size="small" variant="outlined" color={corBotao(b.cor)} disabled={executando !== null}
+              startIcon={executando === b.id ? <CircularProgress size={14} color="inherit" /> : <BoltIcon fontSize="small" />}
+              onClick={() => disparar(b)} sx={{ whiteSpace: 'nowrap', py: 0.5 }}>
+              {b.nome}
+            </Button>
+          </span>
         </Tooltip>
       ))}
+      {noMenu.length > 0 && (
+        <>
+          <Button size="small" variant={diretos.length ? 'text' : 'outlined'} disabled={executando !== null}
+            startIcon={diretos.length ? undefined : <BoltIcon fontSize="small" />} endIcon={<ExpandMoreIcon />}
+            onClick={(e) => setMenu(e.currentTarget)} sx={{ whiteSpace: 'nowrap', py: 0.5 }}>
+            {diretos.length ? `Mais ações (${noMenu.length})` : `Ações (${noMenu.length})`}
+          </Button>
+          <Menu anchorEl={menu} open={!!menu} onClose={() => setMenu(null)}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            slotProps={{ paper: { sx: { minWidth: 260, maxWidth: 360 } } }}>
+            <Typography variant="overline" color="text.secondary" sx={{ px: 2, display: 'block' }}>Automações</Typography>
+            {noMenu.map((b) => (
+              <MenuItem key={b.id} onClick={() => disparar(b)}>
+                <ListItemIcon><BoltIcon fontSize="small" color={corBotao(b.cor)} /></ListItemIcon>
+                <ListItemText primary={b.nome} secondary={b.descricao}
+                  slotProps={{ secondary: { sx: { whiteSpace: 'normal', fontSize: 12 } } }} />
+              </MenuItem>
+            ))}
+          </Menu>
+        </>
+      )}
+      <Dialog open={!!confirmar} onClose={() => setConfirmar(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>{confirmar?.nome}</DialogTitle>
+        <DialogContent><Typography>{confirmar?.mensagemConfirmacao}</Typography></DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmar(null)}>Cancelar</Button>
+          <Button variant="contained" color={corBotao(confirmar?.cor)} onClick={() => executar(confirmar)}>Executar</Button>
+        </DialogActions>
+      </Dialog>
     </Stack>
   )
 }

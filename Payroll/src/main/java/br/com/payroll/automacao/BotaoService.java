@@ -44,7 +44,7 @@ public class BotaoService {
                 .filter(this::papelPermitido)
                 .filter(b -> visivel(b, raiz))
                 .map(b -> new BotaoDisponivel(b.getId(), b.getNome(), b.getDescricao(), b.getIcone(), b.getCor(),
-                        b.getMensagemConfirmacao()))
+                        b.getMensagemConfirmacao() == null ? null : avaliador.modelo(b.getMensagemConfirmacao(), raiz)))
                 .toList();
     }
 
