@@ -29,6 +29,18 @@ public class ApiExceptionHandler {
         return p;
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ProblemDetail arquivoGrande(org.springframework.web.multipart.MaxUploadSizeExceededException e) {
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.PAYLOAD_TOO_LARGE, "Arquivo grande demais. A foto deve ter no máximo 2 MB.");
+        p.setTitle("Arquivo grande demais");
+        return p;
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.support.MissingServletRequestPartException.class)
+    public ProblemDetail semArquivo(org.springframework.web.multipart.support.MissingServletRequestPartException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Envie o arquivo no campo \"" + e.getRequestPartName() + "\".");
+    }
+
     @ExceptionHandler(NaoEncontradoException.class)
     public ProblemDetail naoEncontrado(NaoEncontradoException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());

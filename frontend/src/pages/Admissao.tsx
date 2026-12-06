@@ -7,6 +7,7 @@ import { Cabecalho } from '../components/CrudPage'
 import { Formulario, camposEndereco, type Campo } from '../components/Formulario'
 import { useOpcoes } from '../components/opcoes'
 import { useCamposExtras } from '../components/camposExtras'
+import { AvatarColaborador, EditorFoto } from '../components/Foto'
 import { ESTADOS_CIVIS, SEXOS, TIPOS_COLABORADOR, TIPOS_CONTRATO } from '../rotulos'
 
 export const camposPessoais: Campo[] = [
@@ -47,6 +48,8 @@ export function Admissao() {
   const cargos = useOpcoes('cargos', empresaId)
   const gestores = useOpcoes('colaboradores', empresaId)
   const extras = useCamposExtras(empresaId)
+  const [foto, setFoto] = useState<{ blob: Blob; previa: string } | null>(null)
+  const [editorFoto, setEditorFoto] = useState(false)
   const [v, setV] = useState<Record<string, any>>({
     dataAdmissao: hoje(), tipoColaborador: 'EMPREGADO', tipoContrato: 'CLT_INDETERMINADO', contratoExperiencia: true,
     jornadaSemanal: 44, endereco: {}, camposExtras: {},
@@ -68,7 +71,9 @@ export function Admissao() {
 
   const salvar = async () => {
     const r = await acao(() => api.post('/api/colaboradores', { ...v, empresaId }), 'Colaborador admitido.')
-    if (r) navegar(`/colaboradores/${r.id}`)
+    if (!r) return
+    if (foto) await acao(() => api.enviarArquivo(`/api/colaboradores/${r.id}/foto`, foto.blob, 'arquivo', 'foto.jpg'))
+    navegar(`/colaboradores/${r.id}`)
   }
 
   return (
@@ -76,6 +81,19 @@ export function Admissao() {
       <Cabecalho titulo="Admissão" descricao="A matrícula é gerada automaticamente. O sistema valida CPF, PIS, idade mínima, jornada, salário mínimo proporcional, faixa do cargo e bloqueio de readmissão." />
       {!empresaId && <Alert severity="warning" sx={{ mb: 2 }}>Selecione ou cadastre uma empresa primeiro.</Alert>}
       <Stack spacing={2}>
+        <Secao titulo="Foto">
+          <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+            <AvatarColaborador nome={v.nome || '?'} src={foto?.previa} tamanho={72} />
+            <Box>
+              <Stack direction="row" spacing={1}>
+                <Button variant="outlined" onClick={() => setEditorFoto(true)}>{foto ? 'Trocar foto' : 'Adicionar foto'}</Button>
+                {foto && <Button color="error" onClick={() => setFoto(null)}>Remover</Button>}
+              </Stack>
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>Opcional. A foto é recortada em formato quadrado e enviada junto com a admissão.</Typography>
+            </Box>
+          </Stack>
+          <EditorFoto aberto={editorFoto} aoFechar={() => setEditorFoto(false)} aoConfirmar={(blob, previa) => { setFoto({ blob, previa }); setEditorFoto(false) }} />
+        </Secao>
         <Secao titulo="Contrato e lotação"><Formulario campos={contrato} valores={v} onChange={setV} /></Secao>
         <Secao titulo="Dados pessoais"><Formulario campos={camposPessoais} valores={v} onChange={setV} /></Secao>
         <Secao titulo="Endereço"><Formulario campos={camposEndereco} valores={v} onChange={setV} /></Secao>

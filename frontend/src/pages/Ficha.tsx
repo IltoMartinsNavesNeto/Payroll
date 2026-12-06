@@ -14,6 +14,7 @@ import { Formulario, camposEndereco, type Campo } from '../components/Formulario
 import { useOpcoes } from '../components/opcoes'
 import { useCamposExtras } from '../components/camposExtras'
 import { camposBancarios, camposPessoais } from './Admissao'
+import { FotoEditavel } from '../components/Foto'
 import {
   AVISOS, MOTIVOS_DESLIGAMENTO, MOTIVOS_SALARIO, PARENTESCOS, SITUACOES, TIPOS_AFASTAMENTO, TIPOS_CONTRATO, corSituacao, rotulo,
 } from '../rotulos'
@@ -162,7 +163,9 @@ export function Ficha() {
       <Button startIcon={<ArrowBackIcon />} onClick={() => navegar('/colaboradores')} sx={{ mb: 1 }}>Colaboradores</Button>
       <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ justifyContent: 'space-between' }}>
-          <Box>
+          <Stack direction="row" spacing={2.5} sx={{ alignItems: 'center', minWidth: 0 }}>
+          <FotoEditavel id={id!} nome={c.nomeSocial || c.nome} versao={c.fotoVersao} podeEditar={editar} aoMudar={carregar} />
+          <Box sx={{ minWidth: 0 }}>
             <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
               <Typography variant="h5" sx={{ fontWeight: 600 }}>{c.nomeSocial || c.nome}</Typography>
               <Chip size="small" label={rotulo(SITUACOES, c.situacao)} color={corSituacao(c.situacao)} />
@@ -171,6 +174,7 @@ export function Ficha() {
               Matrícula {c.matricula} · {c.cargoNome} · {c.departamentoNome ?? 'sem departamento'} · {c.filialNome} · {c.empresaNome}
             </Typography>
           </Box>
+          </Stack>
           <Botoes id={id!} aoExecutar={carregar} />
         </Stack>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(6, 1fr)' }, gap: 2, mt: 2 }}>

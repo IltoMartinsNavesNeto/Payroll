@@ -184,6 +184,7 @@ O botão ▶ executa uma rotina na hora.
   - estabilidades bloqueiam a dispensa sem justa causa: afastamento ativo, acidentária de 12 meses, gestante
   - o desligamento pode ser cancelado
 - **Dependentes**: IRRF (até 21 anos, ou 24 se universitário) e salário-família (até 14 anos).
+- **Foto do colaborador**: enviada na admissão ou pela ficha (ícone de câmera). O navegador recorta em 512×512; o servidor aceita só JPG, PNG ou WebP (verificando o conteúdo real do arquivo), até 2 MB. Somente ADMIN e RH enviam ou removem; GESTOR visualiza.
 - **Multiempresa**: usuários de RH e gestores só enxergam a própria empresa.
 
 ## 7. Fora do escopo atual

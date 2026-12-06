@@ -13,10 +13,11 @@ export const token = {
 }
 
 async function chamar<T>(metodo: string, url: string, corpo?: unknown): Promise<T> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  const multipart = corpo instanceof FormData
+  const headers: Record<string, string> = multipart ? {} : { 'Content-Type': 'application/json' }
   const t = token.get()
   if (t) headers.Authorization = `Bearer ${t}`
-  const r = await fetch(url, { method: metodo, headers, body: corpo === undefined ? undefined : JSON.stringify(corpo) })
+  const r = await fetch(url, { method: metodo, headers, body: corpo === undefined ? undefined : multipart ? corpo : JSON.stringify(corpo) })
   if (r.status === 401 && !url.endsWith('/login')) {
     token.set(null)
     window.location.href = '/login'
@@ -36,6 +37,19 @@ export const api = {
   put: <T = any>(url: string, corpo: unknown) => chamar<T>('PUT', url, corpo),
   patch: <T = any>(url: string, corpo?: unknown) => chamar<T>('PATCH', url, corpo ?? {}),
   del: <T = any>(url: string) => chamar<T>('DELETE', url),
+  /** Envia um arquivo como multipart/form-data. */
+  enviarArquivo: <T = any>(url: string, arquivo: Blob, campo = 'arquivo', nome = 'arquivo') => {
+    const form = new FormData()
+    form.append(campo, arquivo, nome)
+    return chamar<T>('PUT', url, form)
+  },
+  /** Baixa um binário autenticado (ex.: foto) e devolve o Blob. */
+  blob: async (url: string) => {
+    const t = token.get()
+    const r = await fetch(url, { headers: t ? { Authorization: `Bearer ${t}` } : {} })
+    if (!r.ok) throw new ErroApi(r.status, `Erro ${r.status}`)
+    return r.blob()
+  },
 }
 
 export const qs = (params: Record<string, unknown>) => {

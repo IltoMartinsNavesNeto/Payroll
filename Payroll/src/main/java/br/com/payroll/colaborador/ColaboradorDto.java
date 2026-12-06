@@ -34,12 +34,12 @@ public final class ColaboradorDto {
 
     public record Resumo(Long id, String matricula, String nome, String cpf, Long empresaId, String empresaNome,
                          String filialNome, String departamentoNome, String cargoNome, Situacao situacao,
-                         TipoContrato tipoContrato, LocalDate dataAdmissao, BigDecimal salario) {
+                         TipoContrato tipoContrato, LocalDate dataAdmissao, BigDecimal salario, Long fotoVersao) {
         public static Resumo de(Colaborador c) {
             return new Resumo(c.getId(), c.getMatricula(), c.getNome(), c.getCpf(), c.getEmpresa().getId(),
                     c.getEmpresa().getNomeExibicao(), c.getFilial().getNome(),
                     c.getDepartamento() == null ? null : c.getDepartamento().getNome(), c.getCargo().getNome(),
-                    c.getSituacao(), c.getTipoContrato(), c.getDataAdmissao(), c.getSalario());
+                    c.getSituacao(), c.getTipoContrato(), c.getDataAdmissao(), c.getSalario(), c.getFotoVersao());
         }
     }
 
@@ -53,7 +53,7 @@ public final class ColaboradorDto {
                           BigDecimal jornadaSemanal, BigDecimal salario, Situacao situacao,
                           LocalDate dataDesligamento, String banco, String agencia, String conta, String chavePix,
                           Map<String, Object> camposExtras, LocalDateTime criadoEm, String criadoPor,
-                          LocalDateTime atualizadoEm, String atualizadoPor) {
+                          LocalDateTime atualizadoEm, String atualizadoPor, Long fotoVersao) {
     }
 
     // ---------------- Salário ----------------

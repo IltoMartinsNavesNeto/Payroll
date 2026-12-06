@@ -67,4 +67,7 @@ public class Colaborador extends BaseEntity {
     /** JSON com os valores dos campos personalizados. */
     @Column(columnDefinition = "text")
     private String camposExtras;
+
+    /** Marca de tempo da foto atual (null = sem foto). Usada também para invalidar cache. */
+    private Long fotoVersao;
 }

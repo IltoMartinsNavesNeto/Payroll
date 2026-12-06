@@ -6,6 +6,7 @@ import { api, fmt, qs } from '../api'
 import { useAcao, useApp } from '../contexto'
 import { Cabecalho, Tabela } from '../components/CrudPage'
 import { useOpcoes } from '../components/opcoes'
+import { AvatarColaborador } from '../components/Foto'
 import { SITUACOES, TIPOS_CONTRATO, corSituacao, rotulo } from '../rotulos'
 
 export function Colaboradores() {
@@ -54,7 +55,12 @@ export function Colaboradores() {
         carregando={carregando}
         colunas={[
           { campo: 'matricula', rotulo: 'Matrícula' },
-          { campo: 'nome', rotulo: 'Nome' },
+          { campo: 'nome', rotulo: 'Nome', formato: (v, l) => (
+            <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
+              <AvatarColaborador id={l.id} nome={v} versao={l.fotoVersao} tamanho={32} />
+              <span>{v}</span>
+            </Stack>
+          ) },
           { campo: 'cpf', rotulo: 'CPF', formato: fmt.cpf },
           { campo: 'cargoNome', rotulo: 'Cargo' },
           { campo: 'departamentoNome', rotulo: 'Departamento' },

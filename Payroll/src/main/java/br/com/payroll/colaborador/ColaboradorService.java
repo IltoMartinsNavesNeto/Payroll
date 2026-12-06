@@ -328,6 +328,6 @@ public class ColaboradorService {
                 c.isContratoExperiencia(), c.getFimExperiencia1(), c.getFimExperiencia2(), c.getJornadaSemanal(),
                 c.getSalario(), c.getSituacao(), c.getDataDesligamento(), c.getBanco(), c.getAgencia(), c.getConta(),
                 c.getChavePix(), json.mapa(c.getCamposExtras()), c.getCriadoEm(), c.getCriadoPor(), c.getAtualizadoEm(),
-                c.getAtualizadoPor());
+                c.getAtualizadoPor(), c.getFotoVersao());
     }
 }
