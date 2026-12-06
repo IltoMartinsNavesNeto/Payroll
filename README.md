@@ -107,3 +107,17 @@
 - Arquitetura baseada em Spring Boot.
 - Banco PostgreSQL com migrações via Flyway.
 - Front-end desenvolvido em React + TypeScript.
+---
+
+# ⚙️ Como rodar e configurar o HCM
+
+Passo a passo completo (variáveis de ambiente, banco, primeira empresa e automações): [docs/GUIA-CONFIGURACAO-HCM.md](docs/GUIA-CONFIGURACAO-HCM.md).
+
+Atalho para desenvolvimento, sem instalar PostgreSQL:
+
+```powershell
+cd Payroll; mvn spring-boot:test-run "-Dspring-boot.test-run.main-class=br.com.payroll.PayrollDev"
+cd frontend; npm install; npm run dev
+```
+
+Acesse http://localhost:5173 com `admin@payroll.local` / `Admin@12345`.

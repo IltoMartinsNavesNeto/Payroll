@@ -1,10 +1,8 @@
 package br.com.payroll;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class PayrollApplicationTests {
+class PayrollApplicationTests extends TesteComBanco {
 
     @Test
     void contextLoads() {
